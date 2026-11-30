@@ -142,7 +142,7 @@ class Playground:
         tools=await self.server.list_tools()
         return dict(tools=[t.model_dump(mode='json',by_alias=True) for t in tools],
                     feature_count=len(self.state.features),layer=self.state.layer,
-                    scope='All layer features. Corpus feedback is training-only; drafts and memory belong to this manual workspace.',
+                    scope='All layer features. Exploration uses training conversations. Campaign benchmark scores, when enabled, use evaluation rows.',
                     scoring=await self.state.scorer.availability())
 
     async def call(self,name,arguments):
@@ -225,6 +225,8 @@ def main():
     parser.add_argument('--port',type=int,default=8006)
     parser.add_argument('--tokenizer',type=Path,default=Path('/home/georg/Code/vllm-utils/models/Qwen3.8-27B-NVFP4/tokenizer.json'))
     parser.add_argument('--compact-tools',action='store_true',help='Serve the readable compact-text tools (molt_compact_tools.py)')
+    parser.add_argument('--campaign-benchmark', action='store_true',
+                        help='Expose aggregate scoring on fixed 100-question campaign evaluation sets')
     args=parser.parse_args()
     run=isolated_directory(args.directory,args.run_directory);run.mkdir(parents=True,exist_ok=True)
     if args.scorer_runtime:
@@ -243,6 +245,9 @@ def main():
         server=build_compact_server(state)
     else:
         server=build_server(state)
+    if args.campaign_benchmark:
+        from tools.molt_campaign_benchmark import register_benchmark
+        register_benchmark(server, state)
     import uvicorn
     uvicorn.run(create_app(Playground(state,server,args.tokenizer)),host='127.0.0.1',port=args.port)
 

@@ -159,3 +159,29 @@ uv run pytest -m "not gpu"
 # Run only fast tests (exclude slow ones)
 uv run pytest -m "not slow"
 ```
+
+### Manual MOLT campaign benchmark
+
+Add `--campaign-benchmark` to the existing `tools/molt_tool_playground.py` launch
+command to expose `score_campaign_benchmark` in the manual MCP and playground
+(full or compact mode). It uses the playground's configured remote judge.
+Example MCP arguments for the regular benchmark are
+`{"feature":2375,"explanation":"The word water.","context":"regular"}`.
+
+Each call scores the saved Detection, Fuzz, and Active Fuzz questions in
+`autointerp-layer/features/<feature>.json`. Each method needs a complete set of
+50 positives and 50 controls. Fuzz uses the saved highlights, and Active Fuzz
+uses zero-gate distractors in activating passages. The tool returns the judge
+model and correct/total counts and accuracy per method. A judge failure fails
+the call. The existing `score_explanation` remains a 32-question training
+diagnostic. Repeatedly tuning a description on campaign scores makes subsequent
+scores on those cases adaptive.
+
+Regular input uses the original passage. Extended input appends up to 16
+unhighlighted subject tokens from a verified continuation manifest. The included
+manifest covers layer 29, feature 2375. Its 100 window keys and token IDs come
+from the [frozen UltraChat source recovery](https://github.com/rakaar/qwen3-molt-exploration/blob/51012414f54517780294813d7088da851468bf88/experiments/t2375-full-lookahead-20261122/windows.json).
+The scorer matches the campaign cache digest and the fingerprint of each row's
+token strings and activations before using its suffix. To support extended
+input for a different benchmark, supply an equivalent
+`tools/campaign_continuations/layer-<layer>/<feature>.json` manifest.
