@@ -107,7 +107,6 @@ async def evaluate(cases, classify):
 
 
 def register_benchmark(server, state):
-    # Only explicitly enabled manual servers register this tool.
     lock = asyncio.Lock()
 
     @server.tool()

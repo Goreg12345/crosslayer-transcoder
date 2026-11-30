@@ -162,9 +162,9 @@ uv run pytest -m "not slow"
 
 ### Manual MOLT campaign benchmark
 
-Add `--campaign-benchmark` to the existing `tools/molt_tool_playground.py` launch
-command to expose `score_campaign_benchmark` in the manual MCP and playground
-(full or compact mode). It uses the playground's configured remote judge.
+The manual MCP and playground expose `score_campaign_benchmark` alongside
+`score_explanation` by default in full and compact mode. Both use the
+playground's configured remote judge.
 Example MCP arguments for the regular benchmark are
 `{"feature":2375,"explanation":"The word water.","context":"regular"}`.
 
