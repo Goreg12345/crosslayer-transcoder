@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CPU-only manual bridge for the actual 17 MOLT MCP tools.
+"""CPU-only manual bridge for the MOLT MCP tools.
 
 All writes live in a separate manual workspace. The existing dashboard performs
 subject-model inference; scoring uses only an explicitly configured New York
@@ -21,6 +21,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from tools.molt_agentic_full_mcp import FullTools, build_server
 from tools.molt_agentic_training import TrainingCorpus
+from tools.molt_campaign_benchmark import register_benchmark
 from tools.molt_scorer_runtime import load_scorer_runtime
 from tools.molt_tool_payload import payload_preview
 
@@ -142,7 +143,7 @@ class Playground:
         tools=await self.server.list_tools()
         return dict(tools=[t.model_dump(mode='json',by_alias=True) for t in tools],
                     feature_count=len(self.state.features),layer=self.state.layer,
-                    scope='All layer features. Corpus feedback is training-only; drafts and memory belong to this manual workspace.',
+                    scope='All layer features. Exploration uses training conversations. Campaign benchmark scores use evaluation rows.',
                     scoring=await self.state.scorer.availability())
 
     async def call(self,name,arguments):
@@ -243,6 +244,7 @@ def main():
         server=build_compact_server(state)
     else:
         server=build_server(state)
+    register_benchmark(server, state)
     import uvicorn
     uvicorn.run(create_app(Playground(state,server,args.tokenizer)),host='127.0.0.1',port=args.port)
 
